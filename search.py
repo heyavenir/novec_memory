@@ -6,6 +6,7 @@ from rich.console import Console
 from asmr.llm import chat, parse_json
 from asmr.knowledge_store import KnowledgeStore
 from asmr.agents.prompts import DIRECT_SEEKER, INFERENCE_ENGINE, TEMPORAL_REASONER
+from asmr.config import MODEL_SEARCH
 
 console = Console()
 
@@ -26,7 +27,7 @@ def _build_query_msg(query: str, store: KnowledgeStore) -> str:
 
 async def _run_search(name: str, system: str, user_msg: str) -> dict:
     try:
-        raw = await chat(system=system, user=user_msg, temperature=0.4)
+        raw = await chat(system=system, user=user_msg, temperature=0.4, model=MODEL_SEARCH)
         parsed = parse_json(raw)
         if isinstance(parsed, dict):
             return parsed

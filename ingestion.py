@@ -7,6 +7,7 @@ from rich.console import Console
 from asmr.llm import chat, parse_json
 from asmr.knowledge_store import KnowledgeStore, Fact
 from asmr.agents.prompts import FACT_HUNTER, CONTEXT_WEAVER, TIMELINE_TRACKER
+from asmr.config import MODEL_OBSERVER
 
 console = Console()
 
@@ -37,7 +38,7 @@ async def _run_observer(
     """단일 Observer Agent 실행."""
     live.update(f"[cyan]  ⟳ {name}[/cyan] 실행 중...")
     try:
-        raw = await chat(system=system, user=user_msg, temperature=0.3)
+        raw = await chat(system=system, user=user_msg, temperature=0.3, model=MODEL_OBSERVER)
         parsed = parse_json(raw)
         if not isinstance(parsed, list):
             console.print(f"[yellow]  ⚠ {name}: JSON 파싱 실패, 빈 결과 반환[/yellow]")

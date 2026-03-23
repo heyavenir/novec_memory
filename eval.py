@@ -27,7 +27,7 @@ from rich.progress import Progress, SpinnerColumn, TextColumn, BarColumn, MofNCo
 from rich.rule import Rule
 from rich import box
 
-from asmr.config import LLM_MODEL, DB_PATH
+from asmr.config import LLM_MODEL, DB_PATH, MODEL_JUDGE
 from asmr.knowledge_store import KnowledgeStore
 from asmr.agents import run_ingestion, run_search, run_answering
 from asmr.llm import chat
@@ -91,7 +91,7 @@ async def _judge(question: str, prediction: str, ground_truth: str) -> dict:
         f"Predicted Answer: {prediction}"
     )
     try:
-        raw = await chat(system=JUDGE_SYSTEM, user=user_msg, temperature=0.0)
+        raw = await chat(system=JUDGE_SYSTEM, user=user_msg, temperature=0.0, model=MODEL_JUDGE)
         # JSON 파싱
         from asmr.llm import parse_json
         parsed = parse_json(raw)
