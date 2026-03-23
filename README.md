@@ -80,19 +80,35 @@ python cli.py reset
 
 ### 다른 LLM 연결
 ```bash
+# 외부 OpenAI 호환 서버 (v1/chat/completions 엔드포인트)
+export ASMR_LLM_URL=http://<서버IP>:<포트>/v1
+export ASMR_MODEL=<모델명>
+# API 키가 있으면:
+export ASMR_LLM_KEY=your-api-key
+python cli.py demo
+
 # OpenAI
 export ASMR_LLM_URL=https://api.openai.com/v1
 export ASMR_LLM_KEY=sk-...
 export ASMR_MODEL=gpt-4o-mini
 python cli.py demo
 
-# Ollama 다른 모델
-export ASMR_MODEL=mistral
+# LM Studio
+export ASMR_LLM_URL=http://localhost:1234/v1
+export ASMR_MODEL=<LM Studio에서 로드한 모델명>
+python cli.py demo
+
+# Ollama 다른 모델 (JSON 준수 우수 순)
+export ASMR_MODEL=qwen2.5:14b   # 추천
+export ASMR_MODEL=llama3.1:8b   # 기본값
+export ASMR_MODEL=mistral-nemo  # 경량
 python cli.py demo
 
 # 설정 확인
 python cli.py config
 ```
+
+> **모델 선택 팁**: 12개 에이전트가 동시에 JSON을 반환해야 하므로 JSON 준수도가 높은 모델이 유리합니다. `qwen2.5` 계열 추천.
 
 ## sessions.jsonl 형식
 

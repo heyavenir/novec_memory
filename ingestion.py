@@ -84,7 +84,6 @@ def _apply_supersedes(new_facts: list[Fact], store: KnowledgeStore) -> int:
         if nf.supersedes:
             ok = store.mark_superseded(nf.supersedes, nf.fact_id)
             if ok:
-                nf.superseded_by = None  # 방향은 store가 관리
                 count += 1
     return count
 
@@ -121,12 +120,12 @@ async def run_ingestion(
         facts = _dicts_to_facts([d], agent)
         new_facts.extend(facts)
 
-    # Phase 2: supersedes 후처리 (race condition 방지)
-    chain_count = _apply_supersedes(new_facts, store)
-
-    # 저장
+    # 저장 먼저 — 같은 세션 내 팩트 간 supersedes도 처리하려면 DB에 존재해야 함
     for f in new_facts:
         store.save(f)
+
+    # supersedes 후처리 (저장 완료 후 실행)
+    chain_count = _apply_supersedes(new_facts, store)
 
     counts = store.count()
     return {
