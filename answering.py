@@ -7,6 +7,7 @@ from rich.console import Console
 from rich.progress import Progress, SpinnerColumn, TextColumn
 from asmr.llm import chat, parse_json
 from asmr.agents.prompts import ANSWERING_VARIANTS, CONSENSUS_AGGREGATOR
+from asmr.config import MODEL_VARIANT, MODEL_CONSENSUS
 
 console = Console()
 
@@ -28,7 +29,7 @@ async def _run_variant(idx: int, name: str, instruction: str, user_msg: str) -> 
         "Return ONLY JSON: {\"answer\": \"string\", \"key_points\": [\"string\"]}"
     )
     try:
-        raw = await chat(system=system, user=user_msg, temperature=0.6)
+        raw = await chat(system=system, user=user_msg, temperature=0.6, model=MODEL_VARIANT)
         parsed = parse_json(raw)
         if isinstance(parsed, dict):
             return {"variant": name, "idx": idx, **parsed}
@@ -44,7 +45,7 @@ async def _run_consensus(query: str, variants: list[dict]) -> dict:
     )
     user_msg = f'질문: "{query}"\n\n=== 12개 Variant 답변 ===\n{variants_text}'
     try:
-        raw = await chat(system=CONSENSUS_AGGREGATOR, user=user_msg, temperature=0.0)
+        raw = await chat(system=CONSENSUS_AGGREGATOR, user=user_msg, temperature=0.0, model=MODEL_CONSENSUS)
         parsed = parse_json(raw)
         if isinstance(parsed, dict):
             return parsed

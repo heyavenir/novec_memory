@@ -110,6 +110,28 @@ python cli.py config
 
 > **모델 선택 팁**: 12개 에이전트가 동시에 JSON을 반환해야 하므로 JSON 준수도가 높은 모델이 유리합니다. `qwen2.5` 계열 추천.
 
+### 역할별 모델 분리 설정
+
+각 단계에 다른 모델을 지정할 수 있습니다. 미설정 시 `ASMR_MODEL`로 fallback됩니다.
+
+```bash
+export ASMR_MODEL=qwen2.5:14b            # 기본 모델 (모든 역할 fallback)
+
+export ASMR_MODEL_OBSERVER=qwen2.5:14b  # Phase 1: 사실 추출 (temp 0.3)
+export ASMR_MODEL_SEARCH=qwen2.5:7b     # Phase 2: 검색 (temp 0.4)
+export ASMR_MODEL_VARIANT=qwen2.5:7b    # Phase 3: Answering variant (temp 0.6)
+export ASMR_MODEL_CONSENSUS=qwen2.5:14b # Phase 3: Consensus 집계 (temp 0.0)
+export ASMR_MODEL_JUDGE=qwen2.5:14b     # eval: LLM-as-judge 채점 (temp 0.0)
+```
+
+| 환경변수 | 역할 | 추천 전략 |
+|---------|------|----------|
+| `ASMR_MODEL_OBSERVER` | 사실 추출 — JSON 정확도 중요 | 크고 정확한 모델 |
+| `ASMR_MODEL_SEARCH` | 검색 — 추론 능력 중요 | 중간 모델 |
+| `ASMR_MODEL_VARIANT` | 12개 동시 답변 생성 — 속도 중요 | 빠른 경량 모델 |
+| `ASMR_MODEL_CONSENSUS` | 최종 집계 — 정확도 중요 | 크고 정확한 모델 |
+| `ASMR_MODEL_JUDGE` | 평가 채점 — 판단력 중요 | 가장 강력한 모델 |
+
 ## sessions.jsonl 형식
 
 ```jsonl
