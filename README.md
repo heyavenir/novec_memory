@@ -118,6 +118,35 @@ python cli.py config
 {"id": "s03", "date": "2024-09-05", "text": "나 비건 됐어."}
 ```
 
+## LongMemEval 벤치마크 평가
+
+블로그에서 ~99% 달성에 사용한 공식 벤치마크로 평가합니다.
+
+```bash
+# 1. 데이터셋 다운로드
+git clone https://github.com/xiaowu0162/LongMemEval
+
+# 2. 평가 실행 (전체)
+python eval.py --data LongMemEval/data/longmemeval_s.json
+
+# 3. 빠른 테스트 (10개만)
+python eval.py --data LongMemEval/data/longmemeval_s.json --limit 10
+
+# 4. 결과 저장
+python eval.py --data LongMemEval/data/longmemeval_s.json --output results.json
+
+# 5. 동시 평가 (빠르지만 LLM 부하 증가)
+python eval.py --data LongMemEval/data/longmemeval_s.json --concurrency 3
+```
+
+**채점 방식**: LLM-as-judge (GPT-4o 방식과 동일) — 예측 답변을 ground truth와 비교해 0.0~1.0 점수 부여
+
+**데이터셋 종류**:
+| 파일 | 설명 | 토큰 수 |
+|------|------|---------|
+| `longmemeval_s.json` | Small — 128k 컨텍스트용 | ~115k |
+| `longmemeval_m.json` | Medium — 더 긴 히스토리 | ~500k+ |
+
 ## 검증 포인트
 
 | 포인트 | 확인 방법 |
